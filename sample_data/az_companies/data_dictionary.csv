@@ -36,6 +36,7 @@ companies.csv,lead_status,"New, Contacted, Replied, Quoted, Customer, Lost"
 companies.csv,do_not_contact,Yes on ~4%; never contact these
 companies.csv,last_verified,Date record last checked; ~10% older than one year (stale)
 companies.csv,record_note,Messy CRM-style note; some flag possible duplicates or conflict with fields
+companies.csv,time_zone,"IANA time zone derived from state and city. All current Arizona cities map to America/Phoenix."
 contacts.csv,contact_id,Unique ID (CON-000001…)
 contacts.csv,company_id / company_name,Link to companies.csv
 contacts.csv,first_name / last_name / title,Fictional person; title fits the industry
@@ -49,5 +50,10 @@ contacts.csv,years_at_company,
 contacts.csv,email_opt_in,Yes/No; always No when company is do-not-contact
 contacts.csv,last_contacted,Blank when lead_status is New
 contacts.csv,headline,LinkedIn-style one-liner
+contacts.csv,seniority,"Owner, C-suite, VP, Director, Manager, Staff. Mapped from the existing title."
+contacts.csv,department,"Operations, Finance, Sales, Marketing, IT, HR, Executive. Mapped from the existing title."
+contacts.csv,email_status,"Synthetic. Verified, Unverified, Bounced, or No email. Not a live mailbox check. No email means the email field is blank. Emails are never invented."
+contacts.csv,time_zone,Copied from the company time zone.
+contacts.csv,last_verified,Synthetic date the contact record was last checked.
 industries.csv,(all),"50 industries with NAICS, benchmarks, typical titles and pain points"
 cities.csv,(all),"6 cities with county, area code, share, ZIP codes"

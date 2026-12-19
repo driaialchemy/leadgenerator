@@ -16,6 +16,8 @@ from leadgen.guide import HOW_IT_WORKS, TOPICS
 from leadgen.reset import clear_everything
 from leadgen.profiles import load_sender, save_sender
 from leadgen.directory import available as directory_available, search_directory
+from leadgen.find_panel import render_find_filters, render_saved_searches
+from leadgen.lead_workspace import render_workspace
 from leadgen.industry import BANDS, BAND_IDS, ids_for_labels, labels_for, sic_options_for, suggest
 from leadgen.kill_switch import KillSwitchEngaged
 from leadgen.llm import ConfigError, ProviderError, scrub
@@ -57,6 +59,7 @@ from leadgen.ui_theme import apply_theme, copy_button_html, header_html, icon
 
 STEPS = (
     "search",
+    "leads",
     "shortlist",
     "run",
     "review",
@@ -121,6 +124,8 @@ def _page() -> None:
     _hide_inactive()
     with _panel("search"):
         _search_tab(root, profile_id, killed)
+    with _panel("leads"):
+        render_workspace(root, killed)
     with _panel("shortlist"):
         _shortlist_tab(profile_id)
     with _panel("run"):
@@ -164,6 +169,7 @@ def _sidebar(killed: str) -> str:
     if killed:
         st.sidebar.error(killed)
     st.sidebar.button("Search", key="side_search", on_click=_go, args=("search",))
+    st.sidebar.button("People and companies", key="nav_leads", on_click=_go, args=("leads",))
     st.sidebar.button("Previous Searches", key="side_previous", on_click=_go, args=("shortlist",))
     st.sidebar.markdown("More")
     st.sidebar.button("Logbook", key="nav_logbook", on_click=_go, args=("logbook",))
@@ -298,7 +304,7 @@ def _try_go(step: str) -> None:
 
 
 def _ready(step: str) -> bool:
-    if step in {"search", "shortlist", "logbook", "settings"}:
+    if step in {"search", "leads", "shortlist", "logbook", "settings"}:
         return True
     if step == "run":
         return bool(_load_current(data_root()) or load_shortlist(data_root()))
@@ -390,52 +396,51 @@ def _search_tab(root: Path, profile_id: str, killed: str) -> None:
     if st.session_state.get("notice"):
         st.error(st.session_state.notice)
     view = st.session_state.get("search_view") or {}
-    if view.get("profile_id") != profile_id:
-        return
-    if view.get("search_notice"):
-        st.info(view["search_notice"])
-    if view.get("summary"):
-        st.markdown(view["summary"])
-    rows = view.get("rows") or []
-    if not st.session_state.get("show_no_named_contact", True):
-        rows = [row for row in rows if row.get("label") == "Named contact"]
-    if rows:
-        has_size = any("employees" in str(row.get("size") or "") for row in rows)
-        columns = ["Business", "Industry", "NAICS", "Contact", "City", "Score"]
-        if has_size:
-            columns.insert(4, "Size")
-        columns += ["Source"]
-        table = []
-        for row in rows:
-            item = {
-                "Business": row["business"],
-                "Industry": row.get("industry") or "",
-                "NAICS": row.get("naics") or "",
-                "Contact": row.get("contact_text") or row["label"],
-                "City": row.get("city") or "",
-                "Size": row.get("size") or "",
-                "Score": row.get("score") or 0,
-                "Source": row["source"],
-            }
-            table.append(item)
-        st.markdown(markdown_table(table, columns))
-        for row in rows:
-            with st.expander(row["business"]):
-                st.markdown(row["why"] or "No reason was recorded.")
-                if row.get("url"):
-                    st.markdown(f"[Website]({row['url']})")
-    else:
-        if not view.get("search_notice"):
+    if view.get("profile_id") == profile_id:
+        if view.get("search_notice"):
+            st.info(view["search_notice"])
+        if view.get("summary"):
+            st.markdown(view["summary"])
+        rows = view.get("rows") or []
+        if not st.session_state.get("show_no_named_contact", True):
+            rows = [row for row in rows if row.get("label") == "Named contact"]
+        if rows:
+            has_size = any("employees" in str(row.get("size") or "") for row in rows)
+            columns = ["Business", "Industry", "NAICS", "Contact", "City", "Score"]
+            if has_size:
+                columns.insert(4, "Size")
+            columns += ["Source"]
+            table = []
+            for row in rows:
+                item = {
+                    "Business": row["business"],
+                    "Industry": row.get("industry") or "",
+                    "NAICS": row.get("naics") or "",
+                    "Contact": row.get("contact_text") or row["label"],
+                    "City": row.get("city") or "",
+                    "Size": row.get("size") or "",
+                    "Score": row.get("score") or 0,
+                    "Source": row["source"],
+                }
+                table.append(item)
+            st.markdown(markdown_table(table, columns))
+            for row in rows:
+                with st.expander(row["business"]):
+                    st.markdown(row["why"] or "No reason was recorded.")
+                    if row.get("url"):
+                        st.markdown(f"[Website]({row['url']})")
+        elif not view.get("search_notice"):
             st.info("No new businesses match. Clear Previous Searches to see earlier matches again.")
-    if view.get("remaining"):
-        st.button(
-            f"Show {min(SHOWN_ROWS, int(view['remaining']))} more",
-            key="next_results",
-            disabled=bool(killed),
-            on_click=_queue_more,
-        )
-    if view.get("summary"):
-        st.button("Next", key="next_search", on_click=_go, args=("shortlist",), type=_kind("search", True))
+        if view.get("remaining"):
+            st.button(
+                f"Show {min(SHOWN_ROWS, int(view['remaining']))} more",
+                key="next_results",
+                disabled=bool(killed),
+                on_click=_queue_more,
+            )
+        if view.get("summary"):
+            st.button("Next", key="next_search", on_click=_go, args=("shortlist",), type=_kind("search", True))
+    render_find_filters(root, profile, killed)
 
 
 def _industry_picker(profile) -> None:
@@ -813,6 +818,7 @@ def _add_person(root: Path, profile_id: str, item: dict) -> None:
 def _shortlist_tab(profile_id: str) -> None:
     st.markdown('<div class="step-card step-card-shortlist"><p>2 · Previous Searches</p></div>', unsafe_allow_html=True)
     st.header("Previous Searches")
+    render_saved_searches(data_root())
     rows = _shortlist_rows(data_root(), profile_id)
     if not rows:
         st.info("No previous results.")

@@ -137,6 +137,25 @@ def _prospect(profile, company: dict, contact: dict, today: date) -> dict:
     return prospect.model_dump(mode="json")
 
 
+def prospect_for_contact(profile, company: dict, contact: dict, today: date, prospect_id: str) -> dict:
+    """Build a Draft prospect for one chosen contact. Search still uses the company id."""
+    payload = _prospect(profile, company, contact, today)
+    payload["prospect_id"] = prospect_id
+    return payload
+
+
+def directory_records(root: Path | None = None) -> tuple[dict[str, dict], dict[str, dict]]:
+    """Company rows by id, and contact rows by id."""
+    base = Path(root) if root is not None else repo_root()
+    companies, contacts = _load(str(base))
+    by_company = {row["company_id"]: row for row in companies}
+    by_contact = {}
+    for rows in contacts.values():
+        for row in rows:
+            by_contact[row["contact_id"]] = row
+    return by_company, by_contact
+
+
 def _row(company: dict, contact: dict, value: int) -> dict:
     name = f"{contact.get('first_name', '')} {contact.get('last_name', '')}".strip()
     channels = [label for label, field in (("Email", "email"), ("Phone", "direct_phone"), ("Mobile", "mobile_phone")) if contact.get(field)]

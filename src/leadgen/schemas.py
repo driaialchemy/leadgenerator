@@ -433,6 +433,9 @@ EventType = Literal[
     "mail_draft",
     "mail_send",
     "clear_everything",
+    "list_change",
+    "saved_search",
+    "export",
 ]
 
 

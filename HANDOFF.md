@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-M11.1 done locally, not pushed. Search results are now businesses, not permit rows: names come from company fields or valid site names, irrelevant permits are left out and counted, repeat businesses collapse to one row, a contact shows only for a real person's name, and the score spreads 44 to 76 on live data. The translator parses live replies. M10, M11, M12, and M11.1 are local commits on top of `origin/main`. The public repo is https://github.com/driaialchemy/leadgenerator.
+Apollo-style search upgrade is local and not pushed. Find keeps the original Search path and adds People/Companies filters, lists, saved searches, CSV export, and Write intro email. `README.md` describes those controls in screen order. The public repo is https://github.com/driaialchemy/leadgenerator. Live copy: https://aileadfinder-aialchemy.streamlit.app/. Push to `main` only after the owner replies "approved push".
 
 ## Done
 
@@ -29,18 +29,54 @@ M11.1 done locally, not pushed. Search results are now businesses, not permit ro
 - The shortlist is `runs/shortlist.json`. It shows the businesses added from Find, by name. Scoring rewards selected-industry match, a named contact, and the configured service area.
 - 171 passed, 2 skipped. Those 2 run only when `LEADGEN_LIVE_TESTS=1`. Mail tests use fake Gmail and Graph clients.
 - Published on `main` at https://github.com/driaialchemy/leadgenerator. M10 and M11 are local commits on top of that.
+- README rewrite: `README.md` matches the running page. `tests/test_readme_matches_app.py` checks step headings, Settings headings, retired names, and model names from config.
+- M16–M19: synthetic search fields, stacked People/Companies search, lists, saved searches, CSV export, and the Find Apply filters path. Company and contact CSVs stay in `sample_data\az_companies`. Lists, saved searches, and exports stay JSON/CSV under `runs\`. No database.
+- README now names the new Find filters and screen sections. `tests/test_readme_matches_app.py` requires those names in the README.
 
 ## Next
 
-M10, M11, M12, and M11.1 are committed locally. Push when the owner replies "approved push". M6 through M9 are already on main. M10 is the commit under M11 and is also unpushed.
+The search upgrade is committed locally on `main`. Push only when the owner replies "approved push".
 
-- Hero photo: Mike supplies `assets/source/hero_shower.jpg` (git-ignored). Until it exists the hero is a blue-to-cyan gradient with a water drop. The first render with a photo writes `assets/hero_shower_web.jpg`, under 150 KB, and reuses it.
+Dead features still in code, listed only, not deleted:
+
+- Profile file and id still `acme_plumbing`.
+- Public-record stack unused by the page: `search.py`, `live_search.py`, `permits.py`, `sources/sam.py`, `edgar.py`, `phoenix.py`, `tucson.py`, `census_cbp.py`.
+- `_market_card` is defined and never called.
+- Find still shows Related SEC SIC code and Only show businesses with a known size. Search does not use either value.
+- Settings still lists Read the request. Find has no request box.
+- `LEADGEN_DEMO_TEMPT` still works on the CLI. The page pops it before Run.
+- Internal name `shortlist` and `runs/shortlist.json`. The screen says Previous Searches.
+- `cloud.py` still loads `SAM_API_KEY`, `CENSUS_API_KEY`, and `LEADGEN_EDGAR_USER_AGENT`.
+- `.env.example` still lists those old keys and `LEADGEN_DEMO_TEMPT`.
+- CLI leftovers: `qualify` and `run` with fixture profiles such as `b2b_services`.
+- Funnel code remains. Funnel is not on the page.
 
 ## Known issues
 
-- No hero photo is in the repo yet, so the gradient shows.
-- Live company search requires `SAM_API_KEY`. If it is unavailable, the Find page shows one short availability message and omits source-level setup diagnostics. Keys are read on every search, so a restart is not needed.
+- `run_app.ps1` does not set a port. This run served http://localhost:8501.
+- Find still shows two leftover controls that search does not use: Related SEC SIC code, and Only show businesses with a known size.
 - Old runs from removed profiles are still in `runs/` and `outbox/`. The tiles skip them.
+
+## 2026-12-19 — Search upgrade documented, waiting to publish
+
+- Confirmed the M16–M19 search upgrade with `pytest -q` offline: 248 passed, 2 skipped before the README update; 249 passed, 2 skipped after it. The 2 skips run only when `LEADGEN_LIVE_TESTS=1`.
+- Updated `README.md` for Find in screen order, the new data fields, the three exposure questions, owner Dr. Mike Seller, and the kill switch.
+- Extended `tests/test_readme_matches_app.py` so the new filter names and screen sections must appear in the README.
+- `.gitignore` still excludes `.env`, `.venv/`, and `runs/*`.
+- Push waits for "approved push". Pushing `main` redeploys https://aileadfinder-aialchemy.streamlit.app/.
+
+## 2026-12-19 — README matches the live AI Lead Finder
+
+- Rewrote `README.md` for the app as it runs today. Live URL: https://aileadfinder-aialchemy.streamlit.app/.
+- Added `tests/test_readme_matches_app.py`.
+- Dead code was listed and left in place.
+- Commands run once in PowerShell from `leadgenerator`:
+  - `python -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt; pytest -q; python -m leadgen.validate_samples` — exit 0. pytest: 215 passed, 2 skipped. validate_samples: PASS for `config/profiles/acme_plumbing.yaml` and `config/pipeline.yaml`. Sample prospect files for that profile are not required.
+  - `python -m leadgen.validate_samples` — exit 0. Same PASS lines.
+  - `powershell -ExecutionPolicy Bypass -File run_app.ps1` — Streamlit started. Local URL http://localhost:8501. Page title AI Lead Finder. HTTP 200. Server stopped after the check.
+  - `$env:LEADGEN_LLM_MODE="offline"` then `run_app.ps1` — Streamlit started on http://localhost:8501. HTTP 200. Server stopped after the check.
+  - `python -m leadgen.check_keys` — exit 0. google, anthropic, and openai each reported key yes, call ok. No key value was printed.
+- Smoke test after those commands: `pytest -q` — 215 passed, 2 skipped. The 2 skips run only when `LEADGEN_LIVE_TESTS=1`.
 
 ## 2026-11-21 — AI Lead Finder class feedback
 
@@ -76,7 +112,7 @@ M10, M11, M12, and M11.1 are committed locally. Push when the owner replies "app
 ## 2026-11-22 — Live copy on Streamlit Community Cloud (M15)
 
 - Pushed to `main` at `0dcbbc7`: the directory app, the dark neon look, the guide, and the Cloud changes. `pytest -q`: 212 passed, 2 live skips.
-- Live URL: `https://<custom-name>.streamlit.app` (fill in after Mike deploys; planned name `aileadfinder-aialchemy`).
+- Live URL: https://aileadfinder-aialchemy.streamlit.app/.
 - Redeploy: push to `main`. Cloud rebuilds on its own. If the old look shows, Manage app, then the three-dot menu, then Reboot.
 - Secrets live only in the app's Secrets box (Manage app, Settings, Secrets). Keys: `GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `LEADGEN_LLM_MODE = "live"`. Use straight quotes. Never commit them.
 - Proved from a fresh clone: clean Python 3.11 venv install, Cloud flag, keys as environment variables only, one live draft approved. The Linux install was checked with `pip download --platform manylinux2014_x86_64 --python-version 3.11 --only-binary=:all:`, not run on Linux.

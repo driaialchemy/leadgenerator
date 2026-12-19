@@ -269,3 +269,51 @@ The summary line is plain words. The size breakdown shows only when a size was c
 - Cloud is detected by the repo path starting with `/mount/src/`. `LEADGEN_CLOUD=1` or `0` overrides it, which is how tests and the fresh-clone check fake it.
 - Data on Cloud is a shared copy: `runs/` and `outbox/` are created at startup and reset when the app restarts.
 - The permit tests now use a frozen copy of the old profile (`tests/fixtures/profiles/acme_permits.yaml`) because the live profile no longer carries permit rules.
+
+# 2026-12-19 — Synthetic fields for later Apollo-style search
+
+- This step only prepares `sample_data/az_companies`. It does not change Find or add More Filters.
+- Existing company and contact ids, names, emails, and other values stay as they were. The enricher only appends columns.
+- Each company gets `time_zone`, derived in code from `state` and `city`. The six current cities map to `America/Phoenix`.
+- Each contact gets `seniority`, `department`, `email_status`, `time_zone`, and `last_verified`. Seniority and department come from the existing title, with a fallback from `contact_role`. Title maps live in `config/az_directory_fields.yaml`.
+- Email status is synthetic. It is not a live check of a real mailbox. Allowed values: Verified, Unverified, Bounced, No email. A blank email is always No email. Emails are never invented or filled in. Among contacts that already have an email, the shares are Verified 0.78, Unverified 0.19, Bounced 0.03. Those shares live in config.
+- `IT` is an allowed department. Current titles do not include an IT role, so no row uses it yet.
+- Seed `20261219`. Re-running `sample_data/az_companies/add_search_fields.py` with that seed writes the same file.
+- `leadgen.az_schema.check_directory` rejects a missing or unknown value in the new fields.
+
+# 2026-12-19 — Code-only stacked People and Companies search
+
+- Search, later UI, saved searches, and the logbook share one Pydantic object, `LeadFilter`. Unknown values raise a plain message such as `Unknown seniority: Boss.`
+- Filters stack with AND. Several values inside one filter combine with OR. Empty filters return every eligible row. Do-not-contact companies stay held back.
+- People rows are contacts joined to their company. Companies rows are one row per company. A company matches a people-only filter when at least one of its contacts matches.
+- Industry uses `industry.suggest`, so a misspelling such as `resturant` resolves to a NAICS code. A company matches when its code starts with that code.
+- `saved_lists` is a stub until saved lists exist. An empty list does nothing. Any value is rejected with `Saved lists are not available yet.`
+- The engine loads the Arizona CSVs once per repo root and keeps them in memory. Ranking reuses `directory.score`. People use that contact. Companies use the Final-say contact. Results sort by score, then name, and page at 25, 50, or 100.
+- Each successful search appends one flight-recorder line: a plain sentence plus the filter object in `detail`.
+- The current Find page and intro-email flow stay unchanged. This step does not call a model.
+
+# 2026-12-19 — Lists, saved searches, and CSV export
+
+- The current Find page stays as it is. A separate People and companies workspace uses the M17 search engine and `LeadFilter`.
+- Named lists live in `runs/lead_lists.json`. Saved searches live in `runs/saved_searches.json`. Each list stores people or companies by id. Names are unique without regard to case.
+- JSON and CSV writes under `runs\` go to a temp file, then replace the target, so a crash does not leave a half-written list.
+- `saved_lists` now limits search to the chosen lists. Several list names combine with OR. Other filters still AND with that limit. An unknown list name raises `Unknown list: ….`.
+- A saved search stores the current filter object. Loading it runs the same search. Deleting a list or a saved search asks for confirmation on screen.
+- Export writes selected rows or the full result set to `runs/exports/` and offers the same file as a download. The cap is 5,000 rows. The file name and first line say the data is synthetic. The header row uses plain English.
+- List changes, saved searches, and exports append plain sentences to the flight recorder.
+
+# 2026-12-19 — Find stacked search, lists, and Draft hand-off
+
+- Find keeps the original Search button, business results, and Search-to-Draft hand-off. Apply filters is a second path on the same step and uses `LeadFilter` plus the People and Companies engine.
+- Apply filters maps the existing industry chips, employee size, and metro areas into that filter, then adds keyword, job title, seniority, department, lists, email status, revenue, and last verified.
+- Last verified uses `verified_after` and `verified_before`. People view reads the contact date. Companies view reads the company date.
+- Filters run only when Apply filters is clicked. Active filters show as removable chips with a match count. Clear all resets the new Find filters.
+- Add to list, Export CSV, and saved searches reuse the JSON/CSV files under `runs/`. Write intro email sends the selected contacts into Draft with the contact id as the prospect id. Review, approval, the verifier, the send cap, the allowlist, and the kill switch stay as they are.
+- The People and companies sidebar page stays. Company and contact data stay in `sample_data/az_companies`. No database was added.
+
+# 2026-12-19 — README describes the live Find search
+
+- `README.md` now describes the Find search controls in screen order: People/Companies, keyword, the new filters, More filters, Apply filters, chips, results, lists, saved searches, export, and Write intro email.
+- The data section lists the new company and contact fields, including synthetic email status. The three exposure answers, owner Dr. Mike Seller, and the kill switch stay current for lists, saved searches, and CSV export under `runs/`.
+- `tests/test_readme_matches_app.py` requires those filter names and screen sections in the README.
+- Publish to `main` waits for the owner to reply `approved push`. Pushing `main` redeploys the live copy.

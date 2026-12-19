@@ -1,0 +1,280 @@
+# Synthetic Arizona directory fields for later Apollo-style filters.
+# Shares and title maps live here, not in code.
+seed: 20261219
+as_of: "2026-11-22"
+last_verified_days_back: 400
+
+allowed:
+  seniority:
+    - Owner
+    - C-suite
+    - VP
+    - Director
+    - Manager
+    - Staff
+  department:
+    - Operations
+    - Finance
+    - Sales
+    - Marketing
+    - IT
+    - HR
+    - Executive
+  email_status:
+    - Verified
+    - Unverified
+    - Bounced
+    - No email
+  time_zone:
+    - America/Phoenix
+
+# Applied only to contacts that already have an email.
+# No email follows the existing blank email field. Emails are never invented.
+email_status_shares:
+  Verified: 0.78
+  Unverified: 0.19
+  Bounced: 0.03
+
+company_fields:
+  - time_zone
+contact_fields:
+  - seniority
+  - department
+  - email_status
+  - time_zone
+  - last_verified
+
+time_zones:
+  AZ:
+    Phoenix: America/Phoenix
+    Tucson: America/Phoenix
+    Mesa: America/Phoenix
+    Scottsdale: America/Phoenix
+    Tempe: America/Phoenix
+    Flagstaff: America/Phoenix
+
+role_fallback:
+  Owner / decision-maker:
+    seniority: Owner
+    department: Executive
+  Operations:
+    seniority: Manager
+    department: Operations
+  Office / marketing:
+    seniority: Staff
+    department: Marketing
+
+titles:
+  Owner:
+    seniority: Owner
+    department: Executive
+  Founder:
+    seniority: Owner
+    department: Executive
+  Dentist / Owner:
+    seniority: Owner
+    department: Executive
+  Chiropractor / Owner:
+    seniority: Owner
+    department: Executive
+  Owner / PT:
+    seniority: Owner
+    department: Executive
+  Veterinarian / Owner:
+    seniority: Owner
+    department: Executive
+  Broker / Owner:
+    seniority: Owner
+    department: Executive
+  Owner / Broker:
+    seniority: Owner
+    department: Executive
+  Director / Owner:
+    seniority: Owner
+    department: Executive
+  Agency Principal:
+    seniority: Owner
+    department: Executive
+  Dealer Principal:
+    seniority: Owner
+    department: Executive
+  Managing Partner:
+    seniority: Owner
+    department: Executive
+  CEO:
+    seniority: C-suite
+    department: Executive
+  President:
+    seniority: C-suite
+    department: Executive
+  Medical Director:
+    seniority: C-suite
+    department: Executive
+  Executive Director:
+    seniority: C-suite
+    department: Executive
+  Senior Pastor:
+    seniority: C-suite
+    department: Executive
+  Head of School:
+    seniority: C-suite
+    department: Executive
+  Project Executive:
+    seniority: VP
+    department: Operations
+  Director of Operations:
+    seniority: Director
+    department: Operations
+  Operations Director:
+    seniority: Director
+    department: Operations
+  Clinic Director:
+    seniority: Director
+    department: Operations
+  Spa Director:
+    seniority: Director
+    department: Operations
+  Store Director:
+    seniority: Director
+    department: Operations
+  Program Director:
+    seniority: Director
+    department: Operations
+  Assistant Director:
+    seniority: Director
+    department: Operations
+  Center Director:
+    seniority: Director
+    department: Operations
+  Marketing Director:
+    seniority: Director
+    department: Marketing
+  General Manager:
+    seniority: Manager
+    department: Operations
+  Operations Manager:
+    seniority: Manager
+    department: Operations
+  Store Manager:
+    seniority: Manager
+    department: Operations
+  Events Manager:
+    seniority: Manager
+    department: Operations
+  Taproom Manager:
+    seniority: Manager
+    department: Operations
+  Practice Manager:
+    seniority: Manager
+    department: Operations
+  Clinic Manager:
+    seniority: Manager
+    department: Operations
+  Hospital Manager:
+    seniority: Manager
+    department: Operations
+  Office Manager:
+    seniority: Manager
+    department: Operations
+  Front Office Manager:
+    seniority: Manager
+    department: Operations
+  Front Desk Manager:
+    seniority: Manager
+    department: Operations
+  Branch Manager:
+    seniority: Manager
+    department: Operations
+  Project Manager:
+    seniority: Manager
+    department: Operations
+  Crew Operations Manager:
+    seniority: Manager
+    department: Operations
+  Service Manager:
+    seniority: Manager
+    department: Operations
+  Salon Manager:
+    seniority: Manager
+    department: Operations
+  Club Manager:
+    seniority: Manager
+    department: Operations
+  Studio Manager:
+    seniority: Manager
+    department: Operations
+  Production Manager:
+    seniority: Manager
+    department: Operations
+  Dispatch Manager:
+    seniority: Manager
+    department: Operations
+  Plant Manager:
+    seniority: Manager
+    department: Operations
+  Shop Manager:
+    seniority: Manager
+    department: Operations
+  Portfolio Manager:
+    seniority: Manager
+    department: Operations
+  Property Manager:
+    seniority: Manager
+    department: Operations
+  Sales Manager:
+    seniority: Manager
+    department: Sales
+  Marketing Manager:
+    seniority: Manager
+    department: Marketing
+  Community Manager:
+    seniority: Manager
+    department: Marketing
+  Customer Service Manager:
+    seniority: Manager
+    department: Operations
+  Practice Administrator:
+    seniority: Manager
+    department: Operations
+  Firm Administrator:
+    seniority: Manager
+    department: Operations
+  Office Administrator:
+    seniority: Manager
+    department: Operations
+  Executive Pastor:
+    seniority: Manager
+    department: Executive
+  Principal:
+    seniority: Manager
+    department: Executive
+  Principal Engineer:
+    seniority: Manager
+    department: Operations
+  Business Manager:
+    seniority: Manager
+    department: Finance
+  Bookkeeper:
+    seniority: Staff
+    department: Finance
+  Marketing Coordinator:
+    seniority: Staff
+    department: Marketing
+  Sales Coordinator:
+    seniority: Staff
+    department: Sales
+  Recruiting Coordinator:
+    seniority: Staff
+    department: HR
+  Social Media Manager:
+    seniority: Manager
+    department: Marketing
+  Enrollment Coordinator:
+    seniority: Staff
+    department: Sales
+  Development Coordinator:
+    seniority: Staff
+    department: Marketing
+  Admissions Director:
+    seniority: Director
+    department: Sales
